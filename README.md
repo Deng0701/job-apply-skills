@@ -175,14 +175,12 @@ node fill-one-field.js "zhiye.com/form" 实习时间 三个月内   # 单字段�
 
 本项目自带一个用 **MkDocs Material** 构建的在线站点，方便他人浏览（`docs/` 目录）。
 
-- 站点地址（推送后生效）：`https://<你的用户名>.github.io/job-apply-skills/`
-- 本地预览：`pip install -r requirements-docs.txt && mkdocs serve`
+- 🌐 **在线站点**：https://Deng0701.github.io/job-apply-skills/
+- 📦 **源码仓库**：https://github.com/Deng0701/job-apply-skills
+- 💻 本地预览：`pip install -r requirements-docs.txt && mkdocs serve`
 
-**首次启用步骤**（只需做一次）：
-
-1. 把仓库里所有 `<your-github-username>` 替换成你的 GitHub 用户名（`mkdocs.yml` 与 `docs/index.md` 各两处）。
-2. 打开仓库 **Settings → Pages**，在 **Build and deployment → Source** 下拉里选 **GitHub Actions**。
-3. 推送代码后，`.github/workflows/pages.yml` 会自动构建并部署，几分钟后站点上线。
+站点由 [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) 在每次推送到 `main` 后自动构建并部署；
+Pages 的构建来源需设为 **GitHub Actions**（仓库 **Settings → Pages → Build and deployment**）。
 
 > 站点是**独立副本**，只读 `docs/` 目录，**不影响 `skills/` 下的技能加载**，可放心使用。
 

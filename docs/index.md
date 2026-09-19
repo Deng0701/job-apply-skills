@@ -10,7 +10,7 @@ hide:
 
 **核心不是「脚本自动化」，而是「平台知识 + 控件操作手册 + 风控应对 + 事实一致性管理」。**
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/<your-github-username>/job-apply-skills/blob/main/LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/Deng0701/job-apply-skills/blob/main/LICENSE)
 [![Skills](https://img.shields.io/badge/skills-7-blue.svg)](skills.md)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](quickstart.md)
 [![No Personal Data](https://img.shields.io/badge/personal%20data-none-success.svg)](safety-and-ethics.md)
@@ -74,4 +74,4 @@ cp templates/profile.example.yaml profile.yaml
 
 ---
 
-本项目同时是一份**去标识化的开源示例**：所有「值」都从 skill 里抽走，收敛到 `templates/profile.example.yaml`，因此对任何人都可复用。欢迎 [在 GitHub 上浏览源码](https://github.com/<your-github-username>/job-apply-skills) 与提交 PR。
+本项目同时是一份**去标识化的开源示例**：所有「值」都从 skill 里抽走，收敛到 `templates/profile.example.yaml`，因此对任何人都可复用。欢迎 [在 GitHub 上浏览源码](https://github.com/Deng0701/job-apply-skills) 与提交 PR。

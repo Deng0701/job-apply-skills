@@ -1,13 +1,13 @@
 # ── GitHub Pages 文档站点配置 ──────────────────────────────
 # 说明：本文件只用于「在线参观」站点，不影响 skills/ 下的任何技能加载。
-# 需要你替换的地方只有 <your-github-username> 这一处（共出现 2 次）。
+# 需要你替换的地方只有 Deng0701 这一处（共出现 2 次）。
 # 详见 README 末尾「上线文档站点」一节。
 
 site_name: 校招网申自动化技能集
 site_description: 面向中国大陆校招 / 实习网申的 AI Agent 技能集与平台避坑手册
-site_url: https://<your-github-username>.github.io/job-apply-skills/
+site_url: https://Deng0701.github.io/job-apply-skills/
 repo_name: job-apply-skills
-repo_url: https://github.com/<your-github-username>/job-apply-skills
+repo_url: https://github.com/Deng0701/job-apply-skills
 edit_uri: ""
 
 docs_dir: docs

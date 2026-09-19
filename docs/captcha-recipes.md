@@ -110,7 +110,7 @@ python engine/yidun_solve.py bg.jpg piece.png
 # → BEST x=186 y=32 ncc=0.9934 pl=3 pt=32 pw=87 ph=86 BW=480 BH=240
 ```
 
-算法要点（实现见 [`engine/yidun_solve.py`](https://github.com/<your-github-username>/job-apply-skills/blob/main/engine/yidun_solve.py)）：
+算法要点（实现见 [`engine/yidun_solve.py`](https://github.com/Deng0701/job-apply-skills/blob/main/engine/yidun_solve.py)）：
 
 1. 拼图 `.yidun_jigsaw` 的自然尺寸是一条**竖条**（约 91×240），
    真实拼图只占其中的 **alpha 包围盒**（约 87×87），左上角偏移是 `(pl, pt)`。
