@@ -1,7 +1,7 @@
 # ── GitHub Pages 文档站点配置 ──────────────────────────────
 # 说明：本文件只用于「在线参观」站点，不影响 skills/ 下的任何技能加载。
-# 需要你替换的地方只有 Deng0701 这一处（共出现 2 次）。
-# 详见 README 末尾「上线文档站点」一节。
+# 站点地址与仓库地址已指向 Deng0701/job-apply-skills，无需再改。
+# 详见 README「在线文档站点（GitHub Pages）」一节。
 
 site_name: 校招网申自动化技能集
 site_description: 面向中国大陆校招 / 实习网申的 AI Agent 技能集与平台避坑手册
