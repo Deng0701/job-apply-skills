@@ -1,0 +1,164 @@
+# ============================================================
+#  候选人配置模板
+#  用法：cp templates/profile.example.yaml profile.yaml
+#       填入你自己的信息，profile.yaml 已被 .gitignore 忽略。
+#
+#  设计约定（来自 skill-distillation）：
+#   - 本文件是**唯一权威源**，Skill 里出现的固定值只是提效副本。
+#   - 每条值标注可信度：
+#       verified   有据可查（证件、成绩单、官方文件）
+#       stated     本人口述，暂无留痕
+#       unknown    未知 —— 遇到必填字段时**必须先问，不要臆测**
+#   - 值冲突时以最新确认的信息为准，并同步更新所有副本。
+# ============================================================
+
+meta:
+  last_updated: 2026-01-01
+  owner: "{{你的名字}}"
+
+# ---------- 基础信息 ----------
+basic:
+  name_cn: "{{姓名}}"
+  name_en: "{{Pinyin Name}}"
+  gender: "{{男/女}}"
+  birth_date: "YYYY-MM-DD"
+  id_type: "身份证"                 # 身份证 / 护照 / 港澳台居民居住证
+  id_number: "{{证件号码}}"
+  phone: "{{手机号}}"
+  email: "{{邮箱}}"
+  nationality: "中国"
+  ethnicity: "{{民族}}"
+  native_place: "{{省}}/{{市}}"      # 籍贯
+  household_type: "{{城镇/农村}}"
+  household_address: "{{户籍地址}}"
+  current_address: "{{当前居住地}}"
+  political_status: "{{政治面貌}}"    # 共青团员 / 中共党员 / 群众
+  photo: "{{证件照文件路径}}"          # 一寸，多数平台要求红底或蓝底
+
+# ---------- 紧急联系人 ----------
+emergency_contact:
+  name: "{{姓名}}"
+  relation: "{{父亲/母亲}}"
+  phone: "{{电话}}"
+
+# ---------- 教育 ----------
+education:
+  - school: "{{学校}}"
+    college: "{{学院}}"
+    major: "{{专业}}"
+    degree: "本科"                    # 本科 / 硕士 / 博士
+    degree_awarded: "学士"            # 无 / 学士 / 硕士 / 博士
+    study_mode: "全国普通高等院校全日制"
+    start: "YYYY-MM"
+    end: "YYYY-MM"                    # 预计毕业时间
+    is_overseas: false
+    # ⚠️ GPA 口径在不同平台不同：5 分制 / 4 分制 / 百分制。
+    #    同时保留原始值与各口径换算，避免临时拍脑袋。
+    gpa:
+      value: 0.00
+      scale: 5                        # 分母
+      percent_equivalent: 0.0         # 百分制等效（供海外申请）
+      rank: "{{如：前30%}}"
+      confidence: unknown
+    courses:                          # 网申若问「所学课程及成绩」
+      - "{{课程名}} {{分数}}分"
+
+# ---------- 实习经历 ----------
+# ⚠️ 公司名称与部门名称可能受本人硬性规则约束（例如必须写简称、禁止写部门全称），
+#    在此显式声明，避免多份材料写法不一致。
+internships:
+  - company: "{{公司名}}"
+    company_naming_rule: "{{如：必须写『XX中国』，禁止写会计师事务所全称}}"
+    department: "{{部门}}"
+    department_naming_rule: "{{如：写『事业部』，禁止写『营业部』}}"
+    title: "{{职位}}"
+    start: "YYYY-MM"
+    end: "YYYY-MM"
+    location: "{{省}}/{{市}}"
+    referee: "{{证明人姓名或写『部门负责人』}}"
+    referee_phone: "{{公司总机}}"
+    facts:                            # ★ 事实层：不可改写，只能整体保留
+      - "{{可量化成果，务必带数字}}"
+      - "{{使用的工具/方法}}"
+
+# ---------- 项目 / 研究经历 ----------
+projects:
+  - name: "{{项目名}}"
+    role: "{{角色}}"
+    start: "YYYY-MM"
+    end: "YYYY-MM"
+    ongoing: false
+    facts:
+      - "{{研究方法}}"
+      - "{{量化结果}}"
+      - "{{产出物}}"
+
+# ---------- 校园经历 / 社团 ----------
+campus:
+  - org: "{{组织名称}}"
+    role: "{{职务}}"
+    start: "YYYY-MM"
+    end: "YYYY-MM"
+    facts:
+      - "{{规模/人数等可量化信息}}"
+
+# ---------- 荣誉奖项 ----------
+awards:
+  - name: "{{奖项名称}}"
+    level: "{{国家级/省级/校级}}"
+    date: "YYYY-MM"                   # ⚠️ 务必与简历、成绩单一致
+    confidence: verified
+
+# ---------- 证书 / 语言 ----------
+certificates:
+  - type: "外语证书"
+    name: "{{证书名称，如：大学英语六级（CET-6）}}"
+    score: "{{分数}}"
+    obtained: "YYYY-MM"               # ⚠️ 拿不准就标 unknown 并去核实
+    confidence: unknown
+
+# ---------- 求职意向 ----------
+job_intent:
+  available_from: "YYYY-MM"           # 可到岗时间
+  # 网申常有「到岗时间」下拉（一周内/一个月内/三个月内/三个月以上/面议）
+  availability_option: "三个月内"
+  internship_start: "YYYY-MM-DD"
+  internship_end: "YYYY-MM-DD"
+  days_per_week: 5
+  expected_salary_range: "{{如：1000～2000}}"   # 若只想给最低档，写上具体区间
+  preferred_cities:                   # 顺序即优先级
+    - "广东省"
+    - "上海市"
+  interview_city: "{{市}}"
+  channel: "官方自建渠道（公司招聘官网及招聘公众号）"
+
+# ---------- 家庭情况 ----------
+family:
+  - name: "{{姓名}}"
+    relation: "父亲"
+    employer: "{{工作单位，无则填『自由职业』或『无』}}"
+    department: "无"
+    title: "无"
+    phone: "{{电话}}"
+
+# ---------- 措辞与格式硬规则 ----------
+# 这些规则会被 Skill 逐条执行，用来保证多份材料口径一致。
+writing_rules:
+  - "网申输入框文本只用中文标点，禁用『·』（平台导出时会转义成 &middot;，HR 下载的 Word 里会乱码）"
+  - "公司名/部门名等按上面各条 naming_rule 写，禁止自行简化成另一个版本"
+  - "按岗位定制时：可改的是自我评价与『运用的方法/收获』的表述；不可改的是事实、数字、成果、公司与时间"
+
+# ---------- 按岗位定制的文案素材 ----------
+# 事实片段不可改；表述（收获句）按目标岗位重写。
+tailored_narrative:
+  fact_fragments:                     # 每条都给一个稳定代号，便于按岗位重排
+    F1: "{{事实片段1（含数字）}}"
+    F2: "{{事实片段2}}"
+  # 针对不同岗位方向，声明事实的叙述顺序与岗位化「收获句」
+  role_profiles:
+    quant:
+      order: [F1, F2]
+      closing: "{{贴合量化岗位的收获句}}"
+    ib:
+      order: [F2, F1]
+      closing: "{{贴合投行岗位的收获句}}"

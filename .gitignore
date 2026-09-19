@@ -1,0 +1,51 @@
+# ── 候选人隐私：绝不提交 ──────────────────────────────
+profile.yaml
+profile.yml
+profile.json
+candidate.yaml
+candidate.json
+*.profile.yaml
+my-profile.*
+
+# 真实简历与证件材料
+*.pdf
+*.doc
+*.docx
+!docs/**/*.pdf
+resume/
+resumes/
+my-materials/
+credentials/
+
+# ── 运行产物：截图 / 验证码裁片 / 日志 ────────────────
+_cap_*.png
+_t_*.png
+_t_*.jpg
+_s_*.png
+_crop*/ 
+*.log
+_gjfill*
+_trace/
+screenshots/
+
+# ── 本地环境 ──────────────────────────────────────────
+.env
+.env.*
+*.local
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── 依赖 ─────────────────────────────────────────────
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+package-lock.json
+poetry.lock
+
+# ── 编辑器 ───────────────────────────────────────────
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 Job Apply Skills contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## Additional Notice / 附加声明
+
+This project automates interaction with third-party websites. It is provided for
+learning and personal productivity purposes only.
+
+Users are solely responsible for ensuring their use complies with the terms of
+service of any website they interact with, and with applicable laws and
+regulations. The authors do not encourage or condone:
+
+- bypassing authentication or access controls;
+- submitting false or misleading information to employers;
+- completing integrity-pledged assessments on another person's behalf;
+- any form of automated abuse that degrades a service for other users.
+
+本项目自动化操作第三方网站，仅供学习与个人效率提升使用。使用者须自行确保其使用方式
+符合目标网站的服务条款与当地法律法规。作者不鼓励、不支持任何绕过访问控制、向雇主提交
+虚假信息、代人完成带诚信承诺的测评、或滥用自动化影响他人正常使用的行为。
