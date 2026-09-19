@@ -62,7 +62,7 @@ const c = await CDP.attach('app.mokahr.com');
 await c.activate();
 await c.setViewport(1500, 6400);
 await c.eval(`document.querySelector('input[placeholder="邮箱"]').focus()`);
-await c.typeText('you@example.com');
+await c.typeText('{{你的邮箱}}');
 ```
 
 `primitives.js` / `area-selector.js` / `label-resolver.js` 是针对**北森 phoenix 组件**写的；

@@ -90,4 +90,8 @@ git push origin feat/<platform>-skill
 
 ## 许可
 
-贡献即表示你同意以 [MIT](./LICENSE) 许可发布你的贡献。
+贡献即表示你同意以 [Apache License 2.0](./LICENSE) 许可发布你的贡献，
+并同意遵守 [`NOTICE`](./NOTICE) 中的附加声明。
+
+> 提交 PR 即确认：你的贡献**不包含任何真实个人信息**（CI 会在每个 PR 上自动扫描，见
+> [`.github/workflows/privacy-check.yml`](./.github/workflows/privacy-check.yml)）。

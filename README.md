@@ -2,7 +2,7 @@
 
 > 面向中国大陆校招 / 实习网申的 **AI Agent 技能集**：把"打开招聘门户 → 填表 → 过验证码 → 提交 → 核验"整条链路交给 Agent，并沉淀了大量平台级避坑经验。
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Skills](https://img.shields.io/badge/skills-7-blue.svg)](./skills)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](#环境要求)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
@@ -30,9 +30,13 @@ job-apply-skills/
 │   ├── job-hunt-workflow/   总工作流（档案 / 看板 / 安全边界）
 │   └── skill-distillation/  技能维护规范（元技能）
 ├── engine/                  可复用引擎（CDP / 控件原语 / 滑块解算）
-├── docs/                    验证码解法 · 安全伦理 · 架构说明
+├── docs/                    在线文档站点源码（MkDocs，部署到 GitHub Pages）
 ├── templates/               候选人配置模板
-└── examples/                快速上手与最小示例脚本
+├── examples/                快速上手与最小示例脚本
+├── scripts/                 隐私自检脚本（CI 也会跑）
+├── .github/                 Issue 模板 · PR 模板 · GitHub Actions
+├── mkdocs.yml               GitHub Pages 站点配置
+└── requirements-docs.txt    站点构建依赖
 ```
 
 - [亮点](#亮点)
@@ -167,6 +171,21 @@ node fill-one-field.js "zhiye.com/form" 实习时间 三个月内   # 单字段�
 | [`docs/architecture.md`](./docs/architecture.md) | 分层设计、三个关键设计决定、数据流、已知限制 |
 | [`engine/README.md`](./engine/README.md) | 引擎 API 与最小可运行示例 |
 
+## 在线文档站点（GitHub Pages）
+
+本项目自带一个用 **MkDocs Material** 构建的在线站点，方便他人浏览（`docs/` 目录）。
+
+- 站点地址（推送后生效）：`https://<你的用户名>.github.io/job-apply-skills/`
+- 本地预览：`pip install -r requirements-docs.txt && mkdocs serve`
+
+**首次启用步骤**（只需做一次）：
+
+1. 把仓库里所有 `<your-github-username>` 替换成你的 GitHub 用户名（`mkdocs.yml` 与 `docs/index.md` 各两处）。
+2. 打开仓库 **Settings → Pages**，在 **Build and deployment → Source** 下拉里选 **GitHub Actions**。
+3. 推送代码后，`.github/workflows/pages.yml` 会自动构建并部署，几分钟后站点上线。
+
+> 站点是**独立副本**，只读 `docs/` 目录，**不影响 `skills/` 下的技能加载**，可放心使用。
+
 ## 工程要点
 
 以下是本项目最有复用价值的几条经验，细节见对应 Skill：
@@ -251,4 +270,22 @@ Skill 里只保留提效副本并注明「冲突时以权威源为准」。详�
 
 ## License
 
-[MIT](./LICENSE)
+[Apache License 2.0](./LICENSE) © 2026 The Job Apply Skills Authors
+
+```
+Copyright 2026 The Job Apply Skills Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
+另请阅读 [`NOTICE`](./NOTICE) 中的附加声明。

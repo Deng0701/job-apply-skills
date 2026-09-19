@@ -1,7 +1,7 @@
 ---
 name: shixiseng-apply
 description: 通过浏览器 CDP 自动化操作实习僧（shixiseng.com）在线简历编辑与页面结构。含环境启动、Element-UI 区块定位、日期格式限制、字符上限静默失败、保存验证。触发词：实习僧、在线简历、shixiseng、Element-UI 表单。
-license: MIT
+license: Apache-2.0
 ---
 
 # 实习僧 × 浏览器 CDP 自动化

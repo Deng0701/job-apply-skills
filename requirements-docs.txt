@@ -1,0 +1,5 @@
+# 文档站点（GitHub Pages）构建依赖
+# GitHub Actions 会自动执行 `pip install -r requirements-docs.txt`
+# 本地预览：pip install -r requirements-docs.txt && mkdocs serve
+mkdocs-material==9.5.*
+pymdown-extensions==10.*

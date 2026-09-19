@@ -45,6 +45,10 @@ venv/
 package-lock.json
 poetry.lock
 
+# ── 文档站点构建产物（MkDocs / GitHub Pages）──────────
+site/
+.cache/
+
 # ── 编辑器 ───────────────────────────────────────────
 .vscode/
 .idea/

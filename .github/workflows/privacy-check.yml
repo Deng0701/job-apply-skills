@@ -1,0 +1,25 @@
+name: Privacy check
+
+# 说明：每次 push 到 main 或提交 PR 时，扫描仓库内已跟踪的文本文件，
+#       检查是否残留手机号 / 邮箱 / 身份证号 / 绝对路径等个人信息。
+#       任何命中都会使 CI 失败，从源头阻断个人信息泄露。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 隐私自检
+        run: bash scripts/privacy-check.sh

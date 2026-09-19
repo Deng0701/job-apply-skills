@@ -1,0 +1,38 @@
+Job Apply Skills
+Copyright 2026 The Job Apply Skills Authors
+
+This product includes software developed by the Job Apply Skills contributors.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+---
+
+Additional Notice / 附加声明
+
+This project automates interaction with third-party websites. It is provided
+for learning and personal productivity purposes only.
+
+Users are solely responsible for ensuring their use complies with the terms
+of service of any website they interact with, and with applicable laws and
+regulations. The authors do not encourage or condone:
+
+  - bypassing authentication or access controls;
+  - submitting false or misleading information to employers;
+  - completing integrity-pledged assessments on another person's behalf;
+  - any form of automated abuse that degrades a service for other users.
+
+本项目自动化操作第三方网站，仅供学习与个人效率提升使用。使用者须自行确保其使用方式
+符合目标网站的服务条款与当地法律法规。作者不鼓励、不支持任何绕过访问控制、
+向雇主提交虚假信息、代人完成带诚信承诺的测评、或滥用自动化影响他人正常使用的行为。
+
+See docs/safety-and-ethics.md for the full boundary this project operates within.

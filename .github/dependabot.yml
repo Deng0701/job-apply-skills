@@ -1,0 +1,13 @@
+# 依赖自动更新。本仓库没有运行时依赖，这里只盯 GitHub Actions 用到的版本。
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "ci"
+    commit-message:
+      prefix: "ci(deps)"

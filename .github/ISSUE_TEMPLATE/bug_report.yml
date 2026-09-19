@@ -1,0 +1,102 @@
+---
+name: 🐛 Bug 报告 / Bug report
+description: 选择器失效、控件操作失败、流程走不通等技术问题
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⚠️ **报告前请先确认：不要粘贴任何真实个人信息。**
+        > 姓名、手机号、邮箱、证件号、学校、成绩、真实雇主、投递流水、账号 ID —— 一律用占位符代替。
+        > 涉及**隐私泄漏**的问题请**不要**在这里开 Issue，改用
+        > **Security 标签 → Report a vulnerability**（见 SECURITY.md）。
+
+  - type: dropdown
+    id: skill
+    attributes:
+      label: 涉及的 Skill / 模块
+      options:
+        - beisen-apply（北森 zhiye.com）
+        - moka-apply（Moka / 易盾滑块）
+        - hotjob-apply（hotjob）
+        - shixiseng-apply（实习僧）
+        - quota-priority（名额排序）
+        - job-hunt-workflow（总工作流）
+        - skill-distillation（技能维护）
+        - engine（引擎层）
+        - docs（文档 / 文档站）
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象
+      description: 实际发生了什么？（报错文案、卡在哪一步）
+      placeholder: |
+        点「确认投递」后没有任何反应，轮询超时……
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      placeholder: 应该跳到感谢页 / 出现 submissionId
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. node run.js open <jobAdId>
+        2. node run.js audit  → items=80
+        3. ...
+    validations:
+      required: false
+
+  - type: textarea
+    id: dom
+    attributes:
+      label: 相关 DOM 片段 / 选择器
+      description: |
+        能贴出出问题的 DOM 结构最好。**请先删掉内部的真实文本**，只留标签与 class。
+      render: html
+      placeholder: |
+        <div class="form-item">
+          <label class="form-item__text">字段名</label>
+          <div class="phoenix-select ...">
+        </div>
+    validations:
+      required: false
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境
+      description: 操作系统 / 浏览器及版本 / Node 版本
+      placeholder: Windows 11 · 夸克 7.x · Node 22
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: 已经试过什么
+      placeholder: 换过选择器 / 加长了等待时间 / 检查了页面是否处于激活态
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 我已确认内容中**不含任何真实个人信息**（姓名 / 电话 / 邮箱 / 证件 / 学校 / 雇主 / 投递记录 / 账号 ID）
+          required: true
+        - label: 我已搜索过现有 Issue，没有重复报告
+          required: true

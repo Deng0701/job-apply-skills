@@ -1,7 +1,7 @@
 ---
 name: skill-distillation
 description: 技能蒸馏与维护规范。规定「什么经验值得写进 skill、写在哪、写多长」，用渐进式披露把常驻 SKILL.md 压到 10KB 以内、长尾细节拆到 references/ 按需读取，从而每次触发省下数千 token。同时给出无限膨胀、多副本漂移、临时数据污染等反模式的自检清单。触发词：蒸馏、沉淀、固化经验、精简 skill、skill 太大、省 token、渐进式披露、维护技能、refactor skill。
-license: MIT
+license: Apache-2.0
 ---
 
 # 技能蒸馏与维护规范

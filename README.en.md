@@ -2,7 +2,7 @@
 
 > An **AI-agent skill set** for automating campus-recruitment / internship applications on Chinese job portals — plus a large body of platform-level know-how.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](./LICENSE)
 [![Skills](https://img.shields.io/badge/skills-7-blue.svg)](./skills)
 [![No Personal Data](https://img.shields.io/badge/personal%20data-none-success.svg)](#privacy)
 
@@ -141,4 +141,22 @@ details, schools, transcripts, employer names, application logs and account IDs 
 
 ## License
 
-[MIT](./LICENSE)
+[Apache License 2.0](./LICENSE) © 2026 The Job Apply Skills Authors
+
+```
+Copyright 2026 The Job Apply Skills Authors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+```
+
+See [`NOTICE`](./NOTICE) for the additional notice.

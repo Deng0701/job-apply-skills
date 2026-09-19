@@ -1,7 +1,7 @@
 ---
 name: hotjob-apply
 description: hotjob 平台（wecruit.hotjob.cn / cms.hotjob.cn，企业校招与实习常用）网申简历自动填写与投递。含环境启动顺序、简历编辑页模块定位、无「项目经历」模块时的落位方案、投递核验、导出简历验收、批量选岗打法。触发词：hotjob、wecruit、cms.hotjob、官网投递、简历完整度。
-license: MIT
+license: Apache-2.0
 ---
 
 # hotjob 平台（wecruit.hotjob.cn）网申简历自动化

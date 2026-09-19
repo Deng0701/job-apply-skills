@@ -1,7 +1,7 @@
 ---
 name: beisen-apply
 description: 北森校园招聘平台（zhiye.com 及其各公司子域）网申表单填写与投递自动化。含表单模板识别、phoenix 控件操作手册、极验九宫格验证码破解、投递核验与撤销、按岗位定制文本。触发词：北森、zhiye、网申、投递、确认投递、投递记录、暂存、beisen。
-license: MIT
+license: Apache-2.0
 ---
 
 # 北森 zhiye.com 网申投递（索引版）

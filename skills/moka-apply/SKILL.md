@@ -1,7 +1,7 @@
 ---
 name: moka-apply
 description: Moka 校园招聘平台（app.mokahr.com）网申表单填写 + 网易易盾滑块验证码破解 + 投递核验的全自动流程。含表单结构定位、跨岗位档案预填规律、简历上传触发重解析的坑、sd-Checkbox 勾选、易盾缺口 NCC 定位与拟人化拖动。触发词：Moka、mokahr、campus-recruitment、易盾滑块、yidun、拖动滑块填充拼图。
-license: MIT
+license: Apache-2.0
 ---
 
 # Moka 校招平台（app.mokahr.com）网申投递

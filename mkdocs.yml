@@ -1,0 +1,67 @@
+# ── GitHub Pages 文档站点配置 ──────────────────────────────
+# 说明：本文件只用于「在线参观」站点，不影响 skills/ 下的任何技能加载。
+# 需要你替换的地方只有 <your-github-username> 这一处（共出现 2 次）。
+# 详见 README 末尾「上线文档站点」一节。
+
+site_name: 校招网申自动化技能集
+site_description: 面向中国大陆校招 / 实习网申的 AI Agent 技能集与平台避坑手册
+site_url: https://<your-github-username>.github.io/job-apply-skills/
+repo_name: job-apply-skills
+repo_url: https://github.com/<your-github-username>/job-apply-skills
+edit_uri: ""
+
+docs_dir: docs
+
+theme:
+  name: material
+  language: zh
+  icon:
+    logo: material/robot-outline
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: 切换到深色模式
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: 切换到浅色模式
+  features:
+    - navigation.instant
+    - navigation.top
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+  - attr_list
+  - md_in_html
+
+plugins:
+  - search
+
+nav:
+  - 首页: index.md
+  - 技能总览: skills.md
+  - 快速开始: quickstart.md
+  - 架构说明: architecture.md
+  - 验证码解法: captcha-recipes.md
+  - 安全与伦理: safety-and-ethics.md

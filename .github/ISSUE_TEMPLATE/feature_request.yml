@@ -1,0 +1,53 @@
+---
+name: ✨ 功能建议
+description: 给现有 Skill / 引擎提一个改进想法
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⚠️ 请不要在描述里粘贴任何真实个人信息。
+
+  - type: dropdown
+    id: skill
+    attributes:
+      label: 关联模块
+      options:
+        - beisen-apply
+        - moka-apply
+        - hotjob-apply
+        - shixiseng-apply
+        - quota-priority
+        - job-hunt-workflow
+        - skill-distillation
+        - engine
+        - docs / 文档站
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: 想法
+      description: 想要什么能力？解决什么问题？
+      placeholder: 希望把验证码解法抽成独立可安装的 captcha-solver 包……
+    validations:
+      required: true
+
+  - type: textarea
+    id: current
+    attributes:
+      label: 现状与替代方案
+      description: 现在是怎么绕过去的？有没有凑合的办法？
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 内容中不含任何真实个人信息
+          required: true
