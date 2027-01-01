@@ -1,7 +1,7 @@
 # 简历编辑页结构
 
 页面是 `.form-cell` 顺序排列的分块表单 ——
-**按 `.form-cell:visible` 的 nth 索引操作最稳**（比全局 label 匹配可靠）。
+先在可见 `.form-cell` 按标题定位模块，再核对条目名称和日期。下表索引仅作示例。
 
 > ⚠️ 索引会因公司站点模板差异而变化，**每次先 dump 一遍确认**，不要照抄。
 
@@ -36,10 +36,7 @@ page.locator('.form-cell:visible')
 
 ## 经历块（实习 / 项目）
 
-- 块删除按钮 `.del-btn` 位于**容器头部上方约 85px**，搜索范围要放宽到 `[y0-170, y1]`；
-  点击后弹确认按钮 `确认删除`。
-- **删除经常静默失败或误删**（确认弹窗可能挂起 / 失效）。
-  ✅ 更稳的策略：**直接改写现有块的内容复用它**，而不是删了重加。
+- 按单位或项目名及日期匹配已有条目，仅编辑对应记录。找不到时先排除虚拟渲染。删除前确认目标和范围，操作后核对相邻记录，禁止按坐标猜测或覆盖其他经历。
 - 添加新块：`div.add-more`（**不是 button**！），
   文本「添加新的实习/兼职经验」「添加新的项目/活动经验」等。
 - 加块：cell 内 `.anticon-plus`；删块：cell 内 `.del-btn`
@@ -56,8 +53,7 @@ page.locator('.form-cell:visible')
 | 只读摘要 | `innerText` 有值，但匹配到的 `input` 数为 **0** |
 | 编辑表单（reload 后） | `innerText` **不含** `input.value` |
 
-→ **校验数据一律用 `input.value`**，配合 `getClientRects().length > 0` 判断可见性。
-用 `innerText` 判断「填没填上」会得到完全相反的结论。
+在摘要中核对已保存的条目。若文本被截断，重新进入编辑视图，按文末控件类型回读。
 
 ## 虚拟渲染
 
@@ -79,4 +75,4 @@ antd v3 Select 的值在 `.ant-select-selection-selected-value` 的 **`innerText
 |---|---|
 | antd v3 Select | `.ant-select-selection-selected-value` 的 `innerText` |
 | 普通 input / textarea | `input.value` |
-| 判断「已填」通用做法 | 看 rendered 文本 = placeholder + 值拼接（有值时文本比 placeholder 长） |
+| 复选与单选 | 对应标签下控件的 `checked` 或 `aria-checked` |
