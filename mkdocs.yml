@@ -3,8 +3,8 @@
 # 站点地址与仓库地址已指向 Deng0701/job-apply-skills，无需再改。
 # 详见 README「在线文档站点（GitHub Pages）」一节。
 
-site_name: 校招网申自动化技能集
-site_description: 面向中国大陆校招 / 实习网申的 AI Agent 技能集与平台避坑手册
+site_name: 校招与实习网申助手
+site_description: 覆盖北森、Moka、hotjob 和实习僧的岗位筛选、申请核对与进度跟踪指南
 site_url: https://Deng0701.github.io/job-apply-skills/
 repo_name: job-apply-skills
 repo_url: https://github.com/Deng0701/job-apply-skills
@@ -63,5 +63,5 @@ nav:
   - 技能总览: skills.md
   - 快速开始: quickstart.md
   - 架构说明: architecture.md
-  - 验证码解法: captcha-recipes.md
+  - 验证码技术资料: captcha-recipes.md
   - 安全与伦理: safety-and-ethics.md

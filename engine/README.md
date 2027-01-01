@@ -10,63 +10,22 @@ area-selector.js    区域（省市区）选择器
 yidun_solve.py      网易易盾滑块缺口定位（NCC 内部像素匹配）
 ```
 
-## 依赖
+## 本地接入
 
-- Node.js ≥ 18（使用全局 `WebSocket` / `fetch`）—— 建议 22+
-- Python ≥ 3.9 + `Pillow`（仅易盾滑块图像处理需要）
+Node.js 示例使用全局 WebSocket 和 fetch，建议 Node.js 22+。从仓库根目录按[快速开始](../docs/quickstart.md)配置本地浏览器，运行只读检查。普通网页浏览无需运行引擎。
 
 ```bash
-pip install Pillow
+node examples/audit-first.js "zhiye.com/form"
 ```
 
-## 最小可运行示例
+- `CDP.attach(match)` 优先按页面 ID 精确匹配，其次按唯一 URL 片段定位。多页命中时停止。用 `try/finally` 在结束时执行 `client.disconnect()`。
+- `audit(client)` 返回同一次扫描的字段和缺口。不要把包含答案的原始对象写入公开日志。注意生源地、籍贯、户籍类型和地址各自独立，到岗时间与实习时间分别核对。
+- `primitives.js`、`area-selector.js` 和 `label-resolver.js` 针对北森控件。其他平台按各自 Skill 定位。下拉与单选使用完整选项文案，多选保留已有选择。
+- 单字段脚本会写入实际表单，缺少参数或字段不唯一时停止。核验当前值后仍需核对保存状态。
 
-```js
-const { CDP } = require('./engine/cdp.js');
-const P = require('./engine/primitives.js');
-const R = require('./engine/label-resolver.js');
+## 离线回归
 
-const log = (m) => console.log(m);
-
-(async () => {
-  // 1) 挂到已打开的申请表单页（URL 子串匹配）
-  const c = await CDP.attach('zhiye.com/form');
-
-  // 2) 让页面进入激活态：后台标签会让风控 SDK 不加载、提交按钮变 disabled
-  await c.activate();
-  await c.setViewport(1500, 5200);
-
-  // 3) 先审计：数清有多少字段、哪些必填还没填
-  const { items, gaps } = await R.audit(c, log);
-  log(`items=${items} 缺口=${gaps.length}`);
-
-  // 4) 按标签定位并填写 —— 不写死序号，换岗位也能用
-  const t = await R.resolve(c, '到岗时间', 0, log);
-  if (t) await P.pickSelect(c, t.i, '三个月内', log);
-
-  const g = await R.resolve(c, 'GPA', 0, log);
-  if (g) await P.setText(c, g.i, String(process.env.MY_GPA || ''), log);
-
-  // 5) 收尾：绝不调 browser.close()
-  c.disconnect();
-  process.exit(0);
-})();
-```
-
-## 跨平台使用
-
-`cdp.js` 是平台无关的，Moka / hotjob / 实习僧 同样适用：
-
-```js
-const c = await CDP.attach('app.mokahr.com');
-await c.activate();
-await c.setViewport(1500, 6400);
-await c.eval(`document.querySelector('input[placeholder="邮箱"]').focus()`);
-await c.typeText('{{你的邮箱}}');
-```
-
-`primitives.js` / `area-selector.js` / `label-resolver.js` 是针对**北森 phoenix 组件**写的；
-其他平台的选择器不同，建议照抄它们的结构（`closeAll` → 定位 → 操作 → **回读校验**）另写一份。
+在仓库根目录运行 `node --test scripts/regression.test.js`。测试使用模拟页面和连接，不需要登录或启动浏览器。
 
 ## 注意事项
 
@@ -74,6 +33,6 @@ await c.typeText('{{你的邮箱}}');
 |---|---|
 | **不要 `browser.close()`** | 这是接管用户真实浏览器的 CDP 连接，close 会关掉整个浏览器。收尾用 `c.disconnect(); process.exit(0)`；关标签页用 `CDP.closeTab(id)` |
 | **不要用截图 clip** | 部分国产 Chromium 上 `Page.captureScreenshot` 的 `clip` 返回空白，只用全视口截图 |
-| **日志要落盘** | `fs.appendFileSync`，不要只 `console.log`：stdout 重定向到文件是块缓冲，进程被 SIGTERM 会丢缓冲，造成「无输出」假象 |
+| 日志 | 仅保留脱敏的错误类型和字段缺口，勿记录答案和会话信息 |
 | **端口** | 默认 `127.0.0.1:9222`，可用 `CDP_PORT` / `CDP_HOST` 环境变量覆盖 |
-| **输入文本** | 只写中文标点；**禁用 `·`**（平台导出时会转义成 `&middot;`，HR 下载的 Word 里会乱码） |
+| 输入文本 | 自由文本避免 `·`，邮箱、链接和正式名称保持原样 |

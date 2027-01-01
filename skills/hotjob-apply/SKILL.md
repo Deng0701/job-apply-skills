@@ -1,6 +1,6 @@
 ---
 name: hotjob-apply
-description: hotjob 企业校招与实习网申（wecruit.hotjob.cn、cms.hotjob.cn）。用于跨站选岗、在线简历分块编辑、项目经历落位、按招聘项目核对名额、myDeliver 核验和导出检查。
+description: hotjob 企业招聘站（wecruit.hotjob.cn、cms.hotjob.cn）实习与校招选岗、核对岗位资格、分块编辑简历、检查项目限额和 myDeliver 记录。
 license: Apache-2.0
 ---
 
@@ -14,7 +14,10 @@ license: Apache-2.0
 
 复用已授权的浏览器。使用本地 CDP 时核对连接的标签和站点，结束时只断开本次连接，保留其他窗口和未保存内容。
 
-## 2. 页面结构（速览）
+## 2. 职位详情和页面结构
+
+- 只读测试在详情页停止。固定栏和正文可能各显示一次「立即投递」。以同一 SU、批次、`postId` 合并，保留 `postType`。真正获准投递时只定位目标详情区的一个可见按钮，禁止依次点击所有匹配项。
+- 分开提取页头学历、专业要求和「任职要求」全文。比如页头写「本科及以上」，正文写「本科在读」，需另核在读状态。出勤天数、最短月数可能在最后一行，单独保留「优先」条件。
 
 - 简历编辑：`pb/resumeOperation.html?resumeId=...&pid=<岗位id>&tid=...`
 - 职位详情：`pb/posDetail.html?postId=<id>&postType=intern`

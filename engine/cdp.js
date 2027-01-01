@@ -6,7 +6,7 @@
  *   而网申自动化的前提恰恰是「复用用户已登录的真实浏览器会话」，无法换成无头方案。
  *   因此这里退到最底层：直接对页面的 WebSocket 发 CDP 命令。
  *
- * 依赖：Node.js ≥ 18（使用全局 WebSocket / fetch）。建议 22+。
+ * 依赖：Node.js 22+（使用全局 WebSocket / fetch）。
  *
  * 端口可用环境变量覆盖：
  *   CDP_PORT=9222  CDP_HOST=127.0.0.1
@@ -23,10 +23,18 @@ class CDP {
     this.ws = ws;
     this.id = 0;
     this.pending = new Map();
+    ws.addEventListener('close', () => {
+      for (const request of this.pending.values()) {
+        clearTimeout(request.timer);
+        request.reject(new Error('CDP connection closed'));
+      }
+      this.pending.clear();
+    });
     ws.addEventListener('message', (ev) => {
       const m = JSON.parse(ev.data);
       if (m.id && this.pending.has(m.id)) {
-        const { resolve, reject } = this.pending.get(m.id);
+        const { resolve, reject, timer } = this.pending.get(m.id);
+        clearTimeout(timer);
         this.pending.delete(m.id);
         m.error ? reject(new Error(m.error.message)) : resolve(m.result);
       }
@@ -40,27 +48,34 @@ class CDP {
   }
 
   /**
-   * 按 URL 子串挂载到一个已存在的 page 目标。
+   * 优先匹配完整页面 ID，否则要求 URL 子串唯一。
    * 注意：不要用 browser.close() —— 见 close() 注释。
    */
   static async attach(urlMatch) {
-    const targets = await CDP.list();
-    const t = targets.find(
-      (x) => x.type === 'page' && (x.url || '').includes(urlMatch)
-    );
-    if (!t) {
-      const have = targets
-        .filter((x) => x.type === 'page')
-        .map((x) => (x.url || '').slice(0, 60))
-        .join(' ;; ')
-        .slice(0, 500);
-      throw new Error(`target not found: ${urlMatch} | have: ${have}`);
+    if (typeof urlMatch !== 'string' || !urlMatch.trim()) {
+      throw new Error('请指定页面 ID 或唯一 URL 片段');
     }
-    const ws = new WebSocket(t.webSocketDebuggerUrl);
-    await new Promise((res, rej) => {
-      ws.onopen = res;
-      ws.onerror = () => rej(new Error('ws error'));
-      setTimeout(() => rej(new Error('ws timeout')), 15000);
+    const pages = (await CDP.list()).filter(page => page.type === 'page');
+    const target = pages.find(page => page.id === urlMatch);
+    const matches = target ? [target] : pages.filter(page => page.url?.includes(urlMatch));
+    if (matches.length !== 1) {
+      throw new Error(matches.length ? '匹配多个标签，请指定唯一 URL 片段或页面 ID' : 'target not found');
+    }
+    if (typeof WebSocket !== 'function') throw new Error('需要支持全局 WebSocket 的 Node.js 22+');
+    const ws = new WebSocket(matches[0].webSocketDebuggerUrl);
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        reject(new Error('ws timeout'));
+        ws.close();
+      }, 15000);
+      ws.onopen = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+      ws.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error('ws error'));
+      };
     });
     return new CDP(ws);
   }
@@ -86,14 +101,18 @@ class CDP {
   send(method, params = {}) {
     const id = ++this.id;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      this.ws.send(JSON.stringify({ id, method, params }));
-      setTimeout(() => {
-        if (this.pending.has(id)) {
-          this.pending.delete(id);
-          reject(new Error(`timeout ${method}`));
-        }
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`timeout ${method}`));
       }, 45000);
+      this.pending.set(id, { resolve, reject, timer });
+      try {
+        this.ws.send(JSON.stringify({ id, method, params }));
+      } catch (error) {
+        clearTimeout(timer);
+        this.pending.delete(id);
+        reject(error);
+      }
     });
   }
 

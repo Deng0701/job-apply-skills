@@ -1,77 +1,29 @@
----
-hide:
-  - navigation
-  - toc
----
+# 校招与实习网申助手
 
-# 校招网申自动化技能集
+用一条真实招聘链接开始。先查资格与截止日期，再决定是否填写。支持北森、Moka、hotjob 和实习僧。
 
-面向中国大陆校招 / 实习网申的 **AI Agent 技能集**：把「打开招聘门户 → 填表 → 过验证码 → 提交 → 核验」整条链路交给 Agent，并沉淀了大量平台级避坑经验。
+[快速开始](quickstart.md) · [七个技能的分工](skills.md) · [GitHub 仓库](https://github.com/Deng0701/job-apply-skills)
 
-**核心不是「脚本自动化」，而是「平台知识 + 控件操作手册 + 风控应对 + 事实一致性管理」。**
+## 按任务选择起点
 
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/Deng0701/job-apply-skills/blob/main/LICENSE)
-[![Skills](https://img.shields.io/badge/skills-7-blue.svg)](skills.md)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](quickstart.md)
-[![No Personal Data](https://img.shields.io/badge/personal%20data-none-success.svg)](safety-and-ethics.md)
+### 只看岗位
 
----
+> 打开这个招聘链接，只读检查。列出岗位编号、工作地点、毕业时间窗口和截止日期，区分硬性要求与优先条件。停在职位详情。
 
-## 它解决什么问题
+### 只能投两个岗位
 
-国内校招网申（北森 / Moka / hotjob 等 SaaS 平台）表单字段多、控件怪、验证码频繁，重复劳动极大。本项目把踩过的坑固化成 **Agent 可加载的 Skill**，让 AI 助手能稳定地完成网申填写与投递，并在每一批投递后持续沉淀经验。
+> 按我的私有档案比较这些岗位，先排除不符合资格和已投的，再列两个推荐及候补。写明每个分数的依据，只排序。
 
-## 一览
+### 填到预览
 
-<div class="grid cards" markdown>
+> 用我指定的简历填写这个岗位，保留原有经历。集中列出待确认项，在预览处停下，告诉我哪些内容可能已自动保存。
 
--   :material-form-select: **7 个可加载 Skill**
+### 上次提交后页面超时
 
-    ---
+> 只查这个岗位的投递记录。对照上次尝试时间和批次，区分新增受理、历史记录和待核验，不能重复提交。
 
-    北森 zhiye.com / Moka / hotjob / 实习僧 四大平台 + 名额排序决策 + 总工作流 + 技能维护规范。
+## 提交与恢复
 
-    [:octicons-arrow-right-24: 技能总览](skills.md)
+填写时网站可能自动保存。提交由用户明确确认，登录和验证交本人完成。出现超时或旧回执时保留尝试时间，在同一岗位下核对新增记录。
 
--   :material-source-branch: **裸 CDP 引擎**
-
-    ---
-
-    绕开 Playwright 在国产浏览器上的 `connectOverCDP` 卡死问题，直连页面级 WebSocket。
-
-    [:octicons-arrow-right-24: 架构说明](architecture.md)
-
--   :material-shield-check: **验证码闭环**
-
-    ---
-
-    极验九宫格选图 + 网易易盾滑块（NCC 模板匹配 + 拟人化拖动）均可稳定复现。
-
-    [:octicons-arrow-right-24: 验证码解法](captcha-recipes.md)
-
--   :material-lock-outline: **零个人信息**
-
-    ---
-
-    仓库不含任何真实候选人数据，全部字段抽成占位配置；配套隐私自检脚本与红线清单。
-
-    [:octicons-arrow-right-24: 安全与伦理](safety-and-ethics.md)
-
-</div>
-
-## 快速开始
-
-```bash
-# 1. 装好 Node（≥18）与 Python（≥3.9，仅验证码图像处理需要）
-# 2. 把 skill 复制到宿主 Agent 的 skills 目录
-cp -r skills/* ~/.workbuddy/skills/
-# 3. 建立你自己的候选人档案（勿提交到 Git）
-cp templates/profile.example.yaml profile.yaml
-# 4. 启动带调试端口的浏览器，然后让 Agent 开工
-```
-
-[:octicons-arrow-right-24: 完整教程](quickstart.md)
-
----
-
-本项目同时是一份**去标识化的开源示例**：所有「值」都从 skill 里抽走，收敛到 `templates/profile.example.yaml`，因此对任何人都可复用。欢迎 [在 GitHub 上浏览源码](https://github.com/Deng0701/job-apply-skills) 与提交 PR。
+[架构说明](architecture.md) · [安全与隐私](safety-and-ethics.md)

@@ -1,6 +1,6 @@
 ---
 name: beisen-apply
-description: 北森校招与实习网申（zhiye.com 及企业子域）。用于识别表单模板、填写和暂存简历、检查跨岗位预填、核验投递记录及处理明确指定的撤销或重投。
+description: 在北森 zhiye.com 企业招聘站区分岗位分类与职位详情，按 jobAdId 核对校招或实习表单，处理暂存、跨岗位预填、投递记录和撤销。
 license: Apache-2.0
 ---
 
@@ -14,14 +14,12 @@ license: Apache-2.0
 > **候选人固定值一律读 `profile.yaml`**（唯一权威源，见 `templates/profile.example.yaml`）。
 > 本文只写「值落在哪个字段」这类平台知识，不复制具体值。
 
-## 1. 环境铁律（每次必守）
+## 1. 只读选岗与试跑
 
-- 用**裸 WebSocket CDP**（`engine/cdp.js`），不用 Playwright：`connectOverCDP` 在夸克等国产浏览器上会卡死。
-- **绝对不要调 `browser.close()`** —— 在 CDP 连接上调 close() 会**关闭用户整个浏览器**。收尾直接 `process.exit(0)`；关标签页用 `CDP.closeTab(id)`。
-- 文本输入用 `Input.insertText`，不用 `fill()`；短输入框见 `references/02-controls.md`。
-- **日志必须落盘**：`fs.appendFileSync` 写文件。stdout 重定向到文件是块缓冲，进程被 SIGTERM 会丢缓冲，造成「无输出」假象。
-- 路径统一用环境变量 `JOBHUNT_ROOT` 指向工作目录，脚本里不要写绝对路径。
-- Windows Git Bash 的 `ls/sleep/dirname` shim 常坏，用绝对路径或改用 Python / PowerShell。
+- 招聘首页的岗位类别和数量是列表入口。进入列表后核对筛选条件、结果数、岗位全名、分所和地点。类别显示 0 个仅代表当前分类。列表查询参数中的分类 ID 不能充当岗位编号。
+- 同页可能重复渲染搜索框和职位标题。若存在 `#JOB_LIST_CENTER_CONTENT`，在其中按完整标题匹配可见条目，再核对所在卡片。匹配不唯一时检查地点与部门，不按全页序号选第一项。
+- 打开标题后检查原标签和新标签。详情页可为 `/campus/detail?jobAdId=…`。核对标题、招聘类型、资格和岗位编号。只读测试停在详情页，记录「立即投递」是否出现。
+- 有已打开的北森表单时可用仓库内的 `examples/audit-first.js` 只读检查。普通浏览器操作无需 CDP。使用本地 CDP 时按唯一页面连接，结束断开连接，保留用户窗口。
 
 ## 2. 从岗位进入表单
 
@@ -34,23 +32,9 @@ license: Apache-2.0
 `roleKey` 是**岗位方向档案名**（如 `quant` / `research` / `ibEquity` / `fixedIncome` …），
 用于决定事实片段的**叙述顺序**与**岗位化收获句**，见 `references/05-jobtailored-text.md`。
 
-## 3. 本地辅助脚本
+## 3. 本地工具
 
-下列名称为可选的本地工具，先确认文件和实际参数。缺少工具时用页面完成同样的检查。避免调用把预览、协议勾选和最终提交合在一起的命令。
-
-| 脚本 | 用途 |
-|---|---|
-| `fill-by-role.js <roleKey>` | 按 label 驱动的通用填充器：实习职责、项目描述、历史业绩、工作设想/职业目标、GPA、学位、专业排名、证明人 |
-| `text-library.js` | 岗位化文本库（事实片段 + 岗位档案 + 长文计划） |
-| `rewrite-selfdesc.js <roleKey> <idx>` | 重写账号级「个人特点自述」里的项目段（解决跨岗位文本污染） |
-| `select-one.js <idx> <值>` | 单字段下拉重选（批量选错后的修正） |
-| `fix-area.js <idx:关键字> [...]` | 地区选择器（当前居住地 / 期望面试地 / 实习地点） |
-| `fill-editable-date.js <idx> <YYYY-MM-DD>` | **日期型 `select--editable`**（期望实习起止时间 / 获得时间 / 获奖时间） |
-| `dump-options.js <idx...>` | 探查下拉选项（按矩形邻近过滤，避免拿到上一个面板的选项） |
-| `read-values.js <idx...>` | 直接回读任意字段的 calcEle / placeHolder / input / checked |
-| `read-textarea.js <idx...>` | 回读 textarea 全文与字数 |
-| `final-verify.js` | 批量核验多个岗位是否都进了投递记录 |
-
+从仓库根目录运行 `node examples/audit-first.js "zhiye.com/form"`。多个匹配时改用包含目标岗位编号的唯一 URL 片段。用 `engine/label-resolver.js` 扫描后，结合原始标签和所属经历确认字段。未识别的控件和独立附件区需人工检查。参考资料里的其他本地脚本名仅作流程示例，先核实文件是否存在。
 
 ## 4. 硬规则（违反即返工）
 
@@ -68,6 +52,7 @@ license: Apache-2.0
 |---|---|
 | 出生日期 / 证件号 | `basic.birth_date` / `basic.id_number` |
 | 手机 / 邮箱 | `basic.phone` / `basic.email` |
+| 生源地 | `basic.student_origin`，按本次招聘定义核实，不能用籍贯推断 |
 | 籍贯 / 户籍地址 / 当前居住地 | `basic.native_place` / `basic.household_address` / `basic.current_address` |
 | 户籍类型 / 政治面貌 / 民族 | `basic.household_type` / `basic.political_status` / `basic.ethnicity` |
 | 最高学历 / 学位 / 学院 | 从 `education[]` 按题意区分在读与已取得，取对应记录的 `degree / degree_awarded / college` |

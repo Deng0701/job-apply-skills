@@ -1,34 +1,19 @@
 # 技能总览
 
-仓库提供 **7 个可加载的 Agent 技能**，覆盖 4 个招聘平台与 3 个方法论。
+跨站任务先用总工作流。已知平台的单项任务可直接读对应技能。点击技能名称查看 GitHub 上的最新说明。
 
-| Skill | 平台 / 领域 | 解决什么 |
+| 任务 | Skill | 关键判断 |
 |---|---|---|
-| `beisen-apply` | 北森 zhiye.com（券商 / 集团校招） | 5 类表单模板识别、phoenix 控件（级联 / 区域 / 年月 / 日期型 editable）、极验九宫格、投递核验、撤销与重投 |
-| `moka-apply` | Moka | 跨岗位档案预填规律、简历上传触发重解析的坑、网易易盾滑块缺口定位与拟人化拖动 |
-| `hotjob-apply` | hotjob（券商校招 / 实习常用） | 简历编辑页结构、模块落位、导出简历验收、批量选岗 |
-| `shixiseng-apply` | 实习僧 | 在线简历编辑与页面结构 |
-| `quota-priority` | 决策方法 | 名额受限时的「岗位含金量 × 个人适配度」双维打分与排序 |
-| `job-hunt-workflow` | 总工作流 | 档案 / 看板 / 筛选规则 / 简历路由 / 投递执行 / 卡点分诊 / 收尾同步 |
-| `skill-distillation` | 元技能 | 把实践经验可持续地沉淀成 Skill（渐进式披露、体积上限、反模式自检、事实源唯一化） |
+| 跨平台搜岗、续办、跟进 | [job-hunt-workflow](https://github.com/Deng0701/job-apply-skills/blob/main/skills/job-hunt-workflow/SKILL.md) | 记录岗位来源、申请范围、受理证据和下一步 |
+| 北森 | [beisen-apply](https://github.com/Deng0701/job-apply-skills/blob/main/skills/beisen-apply/SKILL.md) | 区分类别与岗位编号，核对跨岗位预填和暂存范围 |
+| Moka | [moka-apply](https://github.com/Deng0701/job-apply-skills/blob/main/skills/moka-apply/SKILL.md) | 从项目首页找到岗位列表，复核附件解析和本次回执 |
+| hotjob | [hotjob-apply](https://github.com/Deng0701/job-apply-skills/blob/main/skills/hotjob-apply/SKILL.md) | 合并重复入口，核查在读要求、出勤时间与项目额度 |
+| 实习僧 | [shixiseng-apply](https://github.com/Deng0701/job-apply-skills/blob/main/skills/shixiseng-apply/SKILL.md) | 提取截止日期和简历语言，回到企业官网匹配岗位 |
+| 名额有限 | [quota-priority](https://github.com/Deng0701/job-apply-skills/blob/main/skills/quota-priority/SKILL.md) | 排除硬性不符和已投岗位，区分推荐、候补与待核实 |
+| 维护技能 | [skill-distillation](https://github.com/Deng0701/job-apply-skills/blob/main/skills/skill-distillation/SKILL.md) | 将复现步骤和验收方法整理到对应技能 |
 
-## 结构约定
+## 如何组合
 
-每个技能目录固定由两部分组成：
+例如从实习僧发现三条线索，企业官网只允许两个志愿。先核对官方岗位编号、毕业时间和截止日期，合并重复来源。确认限额适用范围，再用名额排序技能输出推荐和候补。用户只要求排序时到此结束。
 
-```
-skills/<name>/
-├── SKILL.md      常驻：铁律 / 流程 / 速查 / 索引（≤ 10KB）
-└── references/   按需：模板目录 / 控件手册 / 避坑（长尾细节）
-```
-
-- **`SKILL.md`** 是入口与高频内容，Agent 加载技能时先读它。
-- **`references/`** 按需读取，避免一次加载全部细节浪费 token。
-
-## 事实源唯一化
-
-所有候选人「值」（姓名、学历、GPA、实习经历…）**不写进任何 skill**，
-而是统一收敛到 `templates/profile.example.yaml`（唯一权威源），
-每条值标注可信度：`verified`（有据）/ `stated`（口述）/ `unknown`（未知，必填时先问）。
-
-> 完整源码见 GitHub 仓库的 `skills/` 目录；写作规范见 `skill-distillation`。
+用户要求填写时，按官网实际平台选择技能。登录、验证码、提交后状态不明时按[安全边界](safety-and-ethics.md)和总工作流处理。

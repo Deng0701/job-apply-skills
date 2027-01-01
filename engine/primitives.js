@@ -82,16 +82,10 @@ const valOf = (c, idx) =>
 // 下拉
 // ─────────────────────────────────────────────
 
-// 给已存在的选项打标记，从而只取「本次新弹出面板」里的选项
-const TAG_OLD = `(() => {
-  document.querySelectorAll('[class*="phoenix-selectList"] li').forEach(li => li.setAttribute('data-old', '1'));
-  return 1;
-})()`;
-
+// 旧面板关闭后读取可见选项，兼容复用列表节点的控件。
 const NEW_OPTS = `(() => {
   const out = [];
   document.querySelectorAll('[class*="phoenix-selectList"] li').forEach(li => {
-    if (li.hasAttribute('data-old')) return;
     const t = (li.innerText || '').trim();
     const rc = li.getBoundingClientRect();
     if (t && rc.width > 0 && rc.height > 0) {
@@ -105,7 +99,7 @@ const NEW_OPTS = `(() => {
  * 选下拉。支持单选与多选（opts.multi）。
  *
  * 关键经验：
- *  1. 面板会「串位」——打开 A 却弹出上一个字段的面板。所以每次先 closeAll，再打标记只认新选项。
+ *  1. 面板会「串位」——打开 A 却弹出上一个字段的面板。所以每次先 closeAll，再核对唯一可见选项。
  *  2. 选项匹配必须用 **li.innerText**（显示文本）而不是 input.value —— 二者常常不一致。
  *  3. 点击选项要用**坐标真实点击**；但多选场景下对 li 内 input 调 .click() 才有效。
  *  4. 选完**必须回读校验**：批量选值时偶发选成相邻选项。
@@ -115,7 +109,7 @@ async function pickSelect(c, idx, want, log, opts = {}) {
   const wants = Array.isArray(want) ? want : [want];
 
   for (let attempt = 1; attempt <= 3; attempt++) {
-    await closeAll(c);
+    if (!(await closeAll(c))) return 'FAILED';
 
     const open = await c.eval(`(() => {
       const it = document.querySelectorAll('.form-item')[${idx}];
@@ -131,7 +125,6 @@ async function pickSelect(c, idx, want, log, opts = {}) {
       return open;
     }
     const o = JSON.parse(open);
-    await c.eval(TAG_OLD);
     await mc(c, o.x, o.y);
 
     let items = [];
@@ -147,65 +140,59 @@ async function pickSelect(c, idx, want, log, opts = {}) {
 
     // ---------- 多选 ----------
     if (multi) {
-      let n = 0;
-      for (const w of wants) {
-        const r = await c.eval(`(() => {
-          const lis = [...document.querySelectorAll('[class*="selectList"] li')]
-            .filter(e => e.getBoundingClientRect().width > 0);
-          let hit = lis.find(e => (e.innerText || '').trim() === ${JSON.stringify(w)});
-          if (!hit) {
-            hit = lis.find(e => {
-              const raw = (e.innerText || '').trim();
-              return raw === ${JSON.stringify(w)} ||
-                     raw.split(/[\\s\\/]+/)[0] === ${JSON.stringify(w)};
-            });
-          }
-          if (!hit) {
-            const ins = [...document.querySelectorAll('[class*="selectList"] li input[type=checkbox]')]
-              .filter(e => e.getBoundingClientRect().width > 0);
-            const vi = ins.find(e => e.value === ${JSON.stringify(w)});
-            if (vi) { vi.click(); return 'OK(value)'; }
-            return 'MISS';
-          }
-          const inp = hit.querySelector('input');
-          if (inp) { inp.click(); return 'OK(li>input)'; }
-          hit.click();
-          return 'OK(li)';
+      const selected = (await valOf(c, idx)).split(',');
+      const pending = [...new Set(wants)].filter(value => !selected.includes(value));
+      if (pending.some(value => items.filter(item => item.t === value).length !== 1)) {
+        await closeAll(c);
+        return 'FAILED';
+      }
+      for (const value of pending) {
+        const result = await c.eval(`(() => {
+          const hits = [...document.querySelectorAll('[class*="phoenix-selectList"] li')]
+            .filter(li => li.getClientRects().length && li.innerText.trim() === ${JSON.stringify(value)});
+          if (hits.length !== 1) return false;
+          const checkbox = hits[0].querySelector('input[type=checkbox]');
+          if (checkbox?.disabled) return false;
+          if (!checkbox?.checked) (checkbox || hits[0]).click();
+          return true;
         })()`);
-        log && log(`  [${idx}] multi ${w} -> ${r}`);
-        if (String(r).startsWith('OK')) n++;
+        if (!result) {
+          await closeAll(c);
+          return 'FAILED';
+        }
         await sleep(500);
       }
-      // 多选面板底部有「确定」
-      const btn = await c.eval(`(() => {
-        const bs = [...document.querySelectorAll('button, .phoenix-button__content')]
-          .filter(e => {
-            const r = e.getBoundingClientRect();
-            return r.width > 0 && r.height > 0 && /确定|确认/.test(e.innerText || '');
-          });
-        if (!bs.length) return 'null';
-        const b = bs[bs.length - 1];
-        const r = b.getBoundingClientRect();
-        return JSON.stringify({ x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) });
+      // 只允许当前下拉面板内的确认按钮，不能误点页面上的「确认投递」。
+      const result = await c.eval(`(() => {
+        const panels = [...document.querySelectorAll('[class*="phoenix-selectList"]')]
+          .filter(panel => panel.getClientRects().length && panel.querySelector('li'));
+        const buttons = new Set();
+        for (const panel of panels) {
+          for (const el of panel.querySelectorAll('button, .phoenix-button__content')) {
+            if (el.getClientRects().length && /^(确定|确认)$/.test(el.innerText.trim())) {
+              buttons.add(el.closest('button') || el);
+            }
+          }
+        }
+        if (buttons.size > 1) return 'AMBIGUOUS';
+        if (!buttons.size) return 'NONE';
+        const [button] = buttons;
+        button.click();
+        return 'OK';
       })()`);
-      if (btn !== 'null') {
-        const b = JSON.parse(btn);
-        await mc(c, b.x, b.y);
-        await sleep(1200);
-      } else {
-        await closeAll(c);
-      }
+      if (result !== 'OK') await closeAll(c);
+      if (result === 'AMBIGUOUS') return 'FAILED';
+      await sleep(500);
       const cur0 = await valOf(c, idx);
-      log && log(`  [${idx}] multi picked=${n} => ${cur0}`);
-      // ⚠️ 多选回读要读 item.innerText（tag 列表），不能只读 calcEle（可能为空）
-      if (cur0 && cur0 !== '(empty)') return cur0;
-      continue;
+      const actual = cur0.split(',');
+      return wants.every(value => actual.includes(value)) ? cur0 : 'FAILED';
     }
 
     // ---------- 单选 ----------
     let clicked = 0;
     for (const w of wants) {
-      const hit = items.find((x) => x.t === w) || items.find((x) => x.t.includes(w));
+      const matches = items.filter(item => item.t === w);
+      const hit = matches.length === 1 && matches[0];
       if (!hit) {
         log && log(`  [${idx}] 无"${w}"，本面板选项=${items.map((x) => x.t).join('/')}`);
         continue;
@@ -217,7 +204,12 @@ async function pickSelect(c, idx, want, log, opts = {}) {
     }
     const cur = await valOf(c, idx);
     log && log(`  [${idx}] attempt${attempt} clicked=${clicked} => ${cur}`);
-    if (cur && cur !== '(empty)') return cur;
+    if (!clicked) {
+      await closeAll(c);
+      return 'FAILED';
+    }
+    if (wants.includes(cur)) return cur;
+    return 'FAILED';
   }
   return 'FAILED';
 }
@@ -234,8 +226,8 @@ async function pickRadio(c, idx, want, log) {
     const rs = [...it.querySelectorAll('.phoenix-radio')];
     if (!rs.length) return 'NO_RADIO';
     it.scrollIntoView({ block: 'center' });
-    const hit = rs.find(r => (r.innerText || '').trim() === ${JSON.stringify(want)}) ||
-                rs.find(r => (r.innerText || '').trim().includes(${JSON.stringify(want)}));
+    const matches = rs.filter(r => r.getClientRects().length && r.innerText.trim() === ${JSON.stringify(want)});
+    const hit = matches.length === 1 && matches[0];
     if (!hit) return 'NO_MATCH:' + rs.map(r => (r.innerText || '').trim()).join('/');
     const rc = hit.getBoundingClientRect();
     return JSON.stringify({ x: Math.round(rc.x + rc.width / 2), y: Math.round(rc.y + rc.height / 2) });
@@ -249,13 +241,13 @@ async function pickRadio(c, idx, want, log) {
   await sleep(600);
 
   let cur = await valOf(c, idx);
-  if (!/\[chk\]/.test(String(cur)) || !String(cur).includes(want)) {
+  if (cur !== '[chk]' + want) {
     // 退化为 JS click（部分 radio 的点击被遮罩拦截）
     const r = await c.eval(`(() => {
       const it = document.querySelectorAll('.form-item')[${idx}];
       const rs = [...it.querySelectorAll('.phoenix-radio')];
-      const hit = rs.find(r => (r.innerText || '').trim() === ${JSON.stringify(want)}) ||
-                  rs.find(r => (r.innerText || '').trim().includes(${JSON.stringify(want)}));
+      const matches = rs.filter(r => r.getClientRects().length && r.innerText.trim() === ${JSON.stringify(want)});
+      const hit = matches.length === 1 && matches[0];
       if (!hit) return 'MISS';
       const inp = hit.querySelector('input');
       if (inp) inp.click(); else hit.click();
@@ -266,7 +258,7 @@ async function pickRadio(c, idx, want, log) {
     cur = await valOf(c, idx);
   }
   log && log(`  [${idx}] radio => ${cur}`);
-  return cur;
+  return cur === '[chk]' + want ? cur : 'FAILED';
 }
 
 // ─────────────────────────────────────────────
@@ -307,28 +299,27 @@ async function setText(c, idx, text, log, opts = {}) {
   await c.eval(`document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}').focus()`);
   await sleep(200);
 
-  // 清空
+  // 确认焦点后再清空，防止快捷键作用到其他控件。
+  const focused = await c.eval(`document.activeElement === document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}')`);
+  if (!focused) return 'FAILED';
   await c.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 });
   await c.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'a', code: 'KeyA', windowsVirtualKeyCode: 65, modifiers: 2 });
   await sleep(120);
   await c.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
   await c.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
   await sleep(200);
-  await c.eval(`document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}').focus()`);
-  await sleep(150);
+  const cleared = await c.eval(`(() => {
+    const input = document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}');
+    return document.activeElement === input && input.value === '';
+  })()`);
+  if (!cleared) return 'FAILED';
 
-  const CH = opts.chunk || 240;
-  for (let i = 0; i < text.length; i += CH) {
-    await c.send('Input.insertText', { text: text.slice(i, i + CH) });
+  const chunkSize = Number.isInteger(opts.chunk) && opts.chunk > 0 ? opts.chunk : 240;
+  for (let i = 0; i < text.length; i += chunkSize) {
+    await c.send('Input.insertText', { text: text.slice(i, i + chunkSize) });
     await sleep(180);
   }
   await sleep(500);
-
-  const cur = await c.eval(`(() => {
-    const e = document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}');
-    return (e.value || '').slice(0, 40);
-  })()`);
-  log && log(`  [${idx}] text(${kind}) len=${(cur || '').length} => ${cur}`);
 
   await c.eval(`(() => {
     const e = document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}');
@@ -338,7 +329,9 @@ async function setText(c, idx, text, log, opts = {}) {
     return 1;
   })()`);
   await sleep(300);
-  return cur;
+  const cur = await c.eval(`document.querySelectorAll('.form-item')[${idx}].querySelector('${sel}').value`);
+  log && log(`  [${idx}] text(${kind}) len=${cur.length}`);
+  return cur === text ? cur : 'FAILED';
 }
 
 // ─────────────────────────────────────────────

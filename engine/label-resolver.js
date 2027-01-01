@@ -14,7 +14,10 @@
 
 // 平台上的 label 写法千变万化 → 统一收敛到规范键
 const ALIAS = [
-  [/^生源地|^籍贯|^户口所在地|^户籍/, '籍贯'],
+  [/^籍贯/, '籍贯'],
+  [/^生源地/, '生源地'],
+  [/^户籍类型|^户口性质|^户口类型/, '户籍类型'],
+  [/^户籍地址|^户籍所在地|^户口所在地/, '户籍地址'],
   [/^现居住地|^现居地|^居住地/, '现居住地'],
   [/^期望.*(实习|工作).*(地点|城市)|^意向.*(地点|城市)|^期望工作城市/, '期望地点'],
   [/^投递行业|^意向行业|^研究方向/, '投递行业'],
@@ -36,7 +39,8 @@ const ALIAS = [
   [/^证明人联系方式|^证明人电话/, '证明人联系方式'],
   [/^实践名称|^项目名称/, '实践名称'],
   [/^实践描述|^项目描述/, '实践描述'],
-  [/^实习时间安排|^实习时间|^可实习时间|^到岗时间/, '实习时间'],
+  [/^实习时间安排|^实习时间|^可实习时间/, '实习时间'],
+  [/^到岗时间/, '到岗时间'],
   [/^自我评价|^个人评价/, '自我评价'],
   [/^获得荣誉|^获奖情况|^荣誉/, '荣誉'],
   [/^兴趣爱好/, '兴趣'],
@@ -54,7 +58,7 @@ const ALIAS = [
 ];
 
 function norm(label) {
-  const t = (label || '').replace(/\s+/g, '');
+  const t = (label || '').replace(/\s+/g, '').replace(/^[*＊]+|[：:*＊]+$/g, '');
   for (const [re, name] of ALIAS) if (re.test(t)) return name;
   return t;
 }
@@ -98,10 +102,10 @@ async function scan(c) {
       if (tags.length) v = tags.join(',');
       else if (chk) v = (chk.innerText || '').trim();
       else if (ce && ce.innerText.trim()) v = ce.innerText.trim();
-      else if (TA && TA.value) v = TA.value.slice(0, 40);
+      else if (TA && TA.value) v = TA.value;
       else if (INP && INP.value) v = INP.value;
 
-      out.push({ i, lab, key: '', req, kind, multi, v, empty: v === '' });
+      out.push({ i, lab, key: '', req, kind, multi, v, empty: !v.trim() });
     });
     return JSON.stringify(out);
   })()`);
@@ -114,7 +118,7 @@ async function scan(c) {
 /** 按 (规范键, 第几次出现) 定位字段 */
 async function resolve(c, key, occ, log) {
   const s = await scan(c);
-  const hits = s.filter((x) => x.key === key);
+  const hits = s.filter((x) => x.key === norm(key));
   if (!hits.length) {
     log && log(`  [resolve] 未找到 ${key}`);
     return null;

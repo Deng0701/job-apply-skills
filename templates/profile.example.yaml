@@ -1,19 +1,19 @@
 # ============================================================
 #  候选人配置模板
-#  用法：cp templates/profile.example.yaml profile.yaml
-#       填入你自己的信息，profile.yaml 已被 .gitignore 忽略。
+#  将此模板复制到仓库外的私有目录，命名为 profile.yaml。
+#  null、占位文本和日期格式示例都表示未知。填写后再使用。
 #
 #  设计约定（来自 skill-distillation）：
-#   - 本文件是**唯一权威源**，Skill 里出现的固定值只是提效副本。
+#   - 本文件是**唯一权威源**，技能仅引用字段名。
 #   - 每条值标注可信度：
 #       verified   有据可查（证件、成绩单、官方文件）
 #       stated     本人口述，暂无留痕
 #       unknown    未知 —— 遇到必填字段时**必须先问，不要臆测**
-#   - 值冲突时以最新确认的信息为准，并同步更新所有副本。
+#   - 值冲突时以最新确认的信息为准，只更新私有档案。
 # ============================================================
 
 meta:
-  last_updated: 2026-01-01
+  last_updated: null
   owner: "{{你的名字}}"
 
 # ---------- 基础信息 ----------
@@ -22,12 +22,13 @@ basic:
   name_en: "{{Pinyin Name}}"
   gender: "{{男/女}}"
   birth_date: "YYYY-MM-DD"
-  id_type: "身份证"                 # 身份证 / 护照 / 港澳台居民居住证
+  id_type: null                 # 身份证 / 护照 / 港澳台居民居住证
   id_number: "{{证件号码}}"
   phone: "{{手机号}}"
   email: "{{邮箱}}"
-  nationality: "中国"
+  nationality: null
   ethnicity: "{{民族}}"
+  student_origin: null              # 生源地，按招聘方定义核实
   native_place: "{{省}}/{{市}}"      # 籍贯
   household_type: "{{城镇/农村}}"
   household_address: "{{户籍地址}}"
@@ -46,18 +47,18 @@ education:
   - school: "{{学校}}"
     college: "{{学院}}"
     major: "{{专业}}"
-    degree: "本科"                    # 本科 / 硕士 / 博士
-    degree_awarded: "学士"            # 无 / 学士 / 硕士 / 博士
-    study_mode: "全国普通高等院校全日制"
+    degree: null                    # 本科 / 硕士 / 博士
+    degree_awarded: null            # 无 / 学士 / 硕士 / 博士
+    study_mode: null
     start: "YYYY-MM"
     end: "YYYY-MM"                    # 预计毕业时间
-    is_overseas: false
+    is_overseas: null
     # ⚠️ GPA 口径在不同平台不同：5 分制 / 4 分制 / 百分制。
     #    同时保留原始值与各口径换算，避免临时拍脑袋。
     gpa:
-      value: 0.00
-      scale: 5                        # 分母
-      percent_equivalent: 0.0         # 百分制等效（供海外申请）
+      value: null
+      scale: null                        # 分母
+      percent_equivalent: null         # 百分制等效（供海外申请）
       rank: "{{如：前30%}}"
       confidence: unknown
     courses:                          # 网申若问「所学课程及成绩」
@@ -87,7 +88,7 @@ projects:
     role: "{{角色}}"
     start: "YYYY-MM"
     end: "YYYY-MM"
-    ongoing: false
+    ongoing: null
     facts:
       - "{{研究方法}}"
       - "{{量化结果}}"
@@ -107,7 +108,7 @@ awards:
   - name: "{{奖项名称}}"
     level: "{{国家级/省级/校级}}"
     date: "YYYY-MM"                   # ⚠️ 务必与简历、成绩单一致
-    confidence: verified
+    confidence: unknown
 
 # ---------- 证书 / 语言 ----------
 certificates:
@@ -121,30 +122,29 @@ certificates:
 job_intent:
   available_from: "YYYY-MM"           # 可到岗时间
   # 网申常有「到岗时间」下拉（一周内/一个月内/三个月内/三个月以上/面议）
-  availability_option: "三个月内"
+  availability_option: null
   internship_start: "YYYY-MM-DD"
   internship_end: "YYYY-MM-DD"
-  days_per_week: 5
+  days_per_week: null
   expected_salary_range: "{{如：1000～2000}}"   # 若只想给最低档，写上具体区间
   preferred_cities:                   # 顺序即优先级
-    - "广东省"
-    - "上海市"
+    - "{{意向城市}}"
   interview_city: "{{市}}"
-  channel: "官方自建渠道（公司招聘官网及招聘公众号）"
+  channel: null
 
 # ---------- 家庭情况 ----------
 family:
   - name: "{{姓名}}"
-    relation: "父亲"
+    relation: null
     employer: "{{工作单位，无则填『自由职业』或『无』}}"
-    department: "无"
-    title: "无"
+    department: null
+    title: null
     phone: "{{电话}}"
 
 # ---------- 措辞与格式硬规则 ----------
 # 这些规则会被 Skill 逐条执行，用来保证多份材料口径一致。
 writing_rules:
-  - "网申输入框文本只用中文标点，禁用『·』（平台导出时会转义成 &middot;，HR 下载的 Word 里会乱码）"
+  - "中文描述优先使用中文标点，邮箱、链接和专名保留原样，禁用『·』（平台导出时会转义成 &middot;，HR 下载的 Word 里会乱码）"
   - "公司名/部门名等按上面各条 naming_rule 写，禁止自行简化成另一个版本"
   - "按岗位定制时：可改的是自我评价与『运用的方法/收获』的表述；不可改的是事实、数字、成果、公司与时间"
 

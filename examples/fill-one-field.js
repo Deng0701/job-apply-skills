@@ -1,70 +1,61 @@
 /**
- * fill-one-field.js —— 单字段试填，验证操作链路是否打通。
- *
- * 用法：
- *   node fill-one-field.js "zhiye.com/form" 实习时间 三个月内
- *       参数：        <URL 子串>          <规范键>  <目标值>
- *
- * 设计要点：**每写一次就回读一次**。
- * 选错相邻选项、输入被追加、面板串位 —— 这些问题只有回读才能发现。
+ * 真实写入一个已核实的北森字段，页面可能自动保存。
+ * node examples/fill-one-field.js "<唯一 URL 片段>" "<字段名>" "<目标值>"
  */
-
 const { CDP } = require('../engine/cdp.js');
-const P = require('../engine/primitives.js');
-const R = require('../engine/label-resolver.js');
+const controls = require('../engine/primitives.js');
+const { scan, norm } = require('../engine/label-resolver.js');
 
-const log = (m) => console.log(m);
+async function uniqueField(client, key) {
+  const hits = (await scan(client)).filter(field => field.key === norm(key));
+  if (hits.length !== 1) throw new Error('字段缺失或重复，请核对所在区块。');
+  return hits[0];
+}
 
-(async () => {
-  const [, , match = 'zhiye.com/form', key = '实习时间', value = '三个月内'] =
-    process.argv;
-
-  const c = await CDP.attach(match);
-  await c.activate();
-  await c.setViewport(1500, 5200);
-
-  const t = await R.resolve(c, key, 0, log);
-  if (!t) {
-    console.log(`未找到规范键 "${key}"，先跑 audit-first.js 看全表有哪些字段`);
-    c.disconnect();
-    process.exit(1);
+async function main() {
+  const args = process.argv.slice(2);
+  if (args.length !== 3 || args.some(arg => !arg.trim())) {
+    throw new Error('请明确提供唯一页面片段、字段名和目标值。');
   }
-  console.log(`命中 [${t.i}] ${t.lab} (${t.kind})`);
-
-  const before = await P.valOf(c, t.i);
-  console.log('填前:', before);
-
-  let after;
-  switch (t.kind) {
-    case 'sel':
-    case 'multi':
-      after = await P.pickSelect(c, t.i, value, log, { multi: t.kind === 'multi' });
-      break;
-    case 'radio':
-      after = await P.pickRadio(c, t.i, value, log);
-      break;
-    case 'ta':
-    case 'inp':
-      after = await P.setText(c, t.i, value, log);
-      break;
-    default:
-      console.log(`控件类型 ${t.kind} 需要单独处理（如文件上传 / 日期型 select）`);
-      c.disconnect();
-      process.exit(0);
+  const [match, key, value] = args;
+  const client = await CDP.attach(match);
+  try {
+    await client.activate();
+    const field = await uniqueField(client, key);
+    const multi = field.kind === 'multi';
+    const expected = multi ? [...new Set([...field.v.split(','), value].filter(Boolean))] : [value];
+    if (field.v === value || (multi && field.v.split(',').includes(value))) {
+      console.log('已是目标值，跳过写入。');
+      return;
+    }
+    switch (field.kind) {
+      case 'multi':
+      case 'sel':
+        await controls.pickSelect(client, field.i, value, null, { multi });
+        break;
+      case 'radio':
+        await controls.pickRadio(client, field.i, value);
+        break;
+      case 'ta':
+      case 'inp':
+        await controls.setText(client, field.i, value);
+        break;
+      default:
+        throw new Error('该控件需要单独核对，已停止。');
+    }
+    const after = await uniqueField(client, key);
+    const actual = multi ? after.v.split(',') : [after.v];
+    if (field.lab !== after.lab || field.kind !== after.kind ||
+        actual.length !== expected.length || !expected.every(item => actual.includes(item))) {
+      throw new Error('回读与目标不符，请检查页面，勿盲目重试。');
+    }
+    console.log('字段回读一致。请另行核对保存状态。');
+  } finally {
+    client.disconnect();
   }
+}
 
-  console.log('填后:', after);
-
-  // ★ 回读校验：值没变或变成意外内容 → 本次操作无效
-  if (after === before || after === '(empty)' || after === 'FAILED') {
-    console.log('⚠️ 回读校验未通过，检查：面板是否串位 / 选项文本是否一致 / 是否需要先清场');
-  } else {
-    console.log('✅ 回读校验通过');
-  }
-
-  c.disconnect();   // ⚠️ 绝不调 browser.close()
-  process.exit(0);
-})().catch((e) => {
-  console.error('FAILED:', e.message);
-  process.exit(1);
+main().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
 });
